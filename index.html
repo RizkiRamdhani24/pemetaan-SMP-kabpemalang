@@ -71,6 +71,11 @@
                             <option value="satellite">Citra Satelit (Esri)</option>
                         </select>
                     </label>
+                    <label>Kecamatan
+                        <select id="selDistrict" disabled>
+                            <option value="">Memuat kecamatan...</option>
+                        </select>
+                    </label>
                 </div>
                 <div class="mapbox">
                     <div id="map"></div>
@@ -162,7 +167,7 @@
             map.on('click', function () { map.scrollWheelZoom.enable() });
             map.on('mouseout', function () { map.scrollWheelZoom.disable() });
 
-            var geo = null, layer = null, legend = null, rows = [];
+            var geo = null, layer = null, legend = null, rows = [], selectedDistrict = '';
             var $ = function (id) { return document.getElementById(id) };
             var fmt = function (n) { return Number(n).toLocaleString('id-ID') };
             var num = function (p, k) {
@@ -202,6 +207,28 @@
                 return JSON.parse(t);
             }
 
+            function populateDistricts() {
+                var names = [];
+                geo.features.forEach(function (feature) {
+                    var p = feature.properties || {};
+                    var name = p.WADMKC || p.NAMOBJ;
+                    if (name && names.indexOf(name) === -1) names.push(name);
+                });
+                names.sort(function (a, b) { return a.localeCompare(b, 'id') });
+
+                var select = $('selDistrict');
+                select.innerHTML = '<option value="">Semua kecamatan</option>';
+                names.forEach(function (name) {
+                    var option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+                if (names.indexOf(selectedDistrict) === -1) selectedDistrict = '';
+                select.value = selectedDistrict;
+                select.disabled = false;
+            }
+
             function setData(g) {
                 if (!g || !g.features || !g.features.length) throw new Error('File tidak berisi fitur polygon.');
                 geo = g;
@@ -215,6 +242,7 @@
                         p.Mrd_Neg = d[6]; p.Mrd_Swa = d[7]; p.Mrd_Tot = d[8];
                     }
                 });
+                populateDistricts();
                 rows = g.features.map(function (f) {
                     var p = f.properties || {};
                     return {
@@ -225,6 +253,21 @@
                 });
                 $('empty').style.display = 'none';
                 drawStats(); drawTable(); drawMap(true);
+            }
+
+            function focusDistrict(name) {
+                var selectedLayer = null;
+                layer.eachLayer(function (featureLayer) {
+                    var p = featureLayer.feature.properties || {};
+                    if ((p.WADMKC || p.NAMOBJ) === name) selectedLayer = featureLayer;
+                });
+                if (!selectedLayer) {
+                    $('err').textContent = 'Kecamatan tidak ditemukan pada peta.';
+                    return;
+                }
+                $('err').textContent = '';
+                map.fitBounds(selectedLayer.getBounds(), { padding: [30, 30], maxZoom: 12 });
+                selectedLayer.openPopup();
             }
 
             function drawStats() {
@@ -308,6 +351,7 @@
                 var vals = geo.features.map(function (f) { return num(f.properties || {}, key) });
                 var classification = breaks(vals);
                 if (layer) {
+                    map.closePopup();
                     layer.eachLayer(function (featureLayer) { featureLayer.unbindTooltip() });
                     map.removeLayer(layer);
                 }
@@ -344,9 +388,19 @@
                     d.innerHTML = h; return d;
                 };
                 legend.addTo(map);
+                if (selectedDistrict) focusDistrict(selectedDistrict);
             }
 
             ['selEntity', 'selScope'].forEach(function (id) { $(id).addEventListener('change', function () { drawMap(false) }) });
+            $('selDistrict').addEventListener('change', function () {
+                selectedDistrict = this.value;
+                if (selectedDistrict) {
+                    focusDistrict(selectedDistrict);
+                } else if (layer) {
+                    map.closePopup();
+                    map.fitBounds(layer.getBounds(), { padding: [10, 10] });
+                }
+            });
             $('selBase').addEventListener('change', function () {
                 map.removeLayer(base); base = bases[$('selBase').value].addTo(map); base.bringToBack();
             });
