@@ -31,7 +31,7 @@
 
     <div class="hero" id="beranda">
         <div class="wrap">
-            <h1>Sistem Informasi Geografis Pemetaan Sebaran SMP, Guru, dan Murid</h1>
+            <h1>Sistem Informasi Geografis Pemetaan Sebaran SMP, Guru, dan Murid di Kabupaten Pemalang</h1>
             <p>Sistem Informasi Geografis untuk melihat sebaran sekolah, guru, dan murid SMP per kecamatan secara
                 interaktif. Data mencakup 14 kecamatan pada tahun ajaran 2024/2025.</p>
             <a class="btn" href="#peta">Buka Peta</a>
@@ -147,7 +147,9 @@
     </script>
     <script>
         (function () {
-            var COLORS = ['#fff5eb', '#fdd0a2', '#fd8d3c', '#d94801', '#7f2704'];
+            var COLORS = ['#eff6ff', '#bfdbfe', '#60a5fa', '#2563eb', '#1e3a8a'];
+            var CLASS_LABELS = ['Relatif sangat rendah', 'Relatif rendah', 'Sedang', 'Relatif tinggi', 'Relatif sangat tinggi'];
+            var NO_DATA_COLOR = '#d1d5db';
             var map = L.map('map', { scrollWheelZoom: false }).setView([-7.0, 109.4], 10);
             var bases = {
                 osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }),
@@ -160,9 +162,18 @@
             var geo = null, layer = null, legend = null, rows = [];
             var $ = function (id) { return document.getElementById(id) };
             var fmt = function (n) { return Number(n).toLocaleString('id-ID') };
-            var num = function (p, k) { var v = parseFloat(p[k]); return isNaN(v) ? 0 : v };
-            var NAMES = { Mrd: 'Murid', Gru: 'Guru', Skl: 'Sekolah' };
+            var num = function (p, k) {
+                if (!p || p[k] === null || p[k] === undefined || p[k] === '') return null;
+                var v = Number(p[k]);
+                return isFinite(v) ? v : null;
+            };
+            var displayValue = function (v) { return v === null ? '—' : fmt(v) };
+            var NAMES = { Mrd: 'Jumlah Murid', Gru: 'Jumlah Guru', Skl: 'Jumlah Sekolah' };
+            var LABELS = { Mrd: 'Murid', Gru: 'Guru', Skl: 'Sekolah' };
+            var UNITS = { Mrd: 'murid', Gru: 'guru', Skl: 'sekolah' };
             var SC = { Tot: 'Negeri + Swasta', Neg: 'Negeri', Swa: 'Swasta' };
+            var DATA_SOURCE = 'BPS Kabupaten Pemalang';
+            var DATA_PERIOD = '2024/2025';
             var REVISED_DATA = {
                 'Moga': [2, 4, 6, 67, 53, 120, 1345, 1148, 2493],
                 'Warungpring': [2, 3, 5, 56, 26, 82, 1053, 638, 1691],
@@ -214,25 +225,47 @@
             }
 
             function drawStats() {
-                var s = function (k) { return rows.reduce(function (a, r) { return a + r[k] }, 0) };
+                var s = function (k) {
+                    if (rows.some(function (r) { return r[k] === null })) return null;
+                    return rows.reduce(function (a, r) { return a + r[k] }, 0);
+                };
+                var split = function (negKey, swaKey) {
+                    var neg = s(negKey), swa = s(swaKey);
+                    return neg === null || swa === null ? 'data belum lengkap' : fmt(neg) + ' negeri · ' + fmt(swa) + ' swasta';
+                };
                 var items = [
                     ['Kecamatan', rows.length, 'wilayah terpetakan'],
-                    ['Total Sekolah', s('Skl_Tot'), s('Skl_Neg') + ' negeri · ' + s('Skl_Swa') + ' swasta'],
-                    ['Total Guru', s('Gru_Tot'), fmt(s('Gru_Neg')) + ' negeri · ' + fmt(s('Gru_Swa')) + ' swasta'],
-                    ['Total Murid', s('Mrd_Tot'), fmt(s('Mrd_Neg')) + ' negeri · ' + fmt(s('Mrd_Swa')) + ' swasta']
+                    ['Total Sekolah', s('Skl_Tot'), split('Skl_Neg', 'Skl_Swa')],
+                    ['Total Guru', s('Gru_Tot'), split('Gru_Neg', 'Gru_Swa')],
+                    ['Total Murid', s('Mrd_Tot'), split('Mrd_Neg', 'Mrd_Swa')]
                 ];
-                $('stats').innerHTML = items.map(function (i) { return '<div class="stat"><small>' + i[0] + '</small><b>' + fmt(i[1]) + '</b><em>' + i[2] + '</em></div>' }).join('');
+                $('stats').innerHTML = items.map(function (i) {
+                    return '<div class="stat"><small>' + i[0] + '</small><b>' + displayValue(i[1]) + '</b><em>' + i[2] + '</em></div>';
+                }).join('');
             }
 
             var sortKey = 'Mrd_Tot', sortDir = -1;
             function drawTable() {
-                var max = Math.max.apply(null, rows.map(function (r) { return r.Mrd_Tot })) || 1;
+                var values = rows.map(function (r) { return r.Mrd_Tot }).filter(function (v) { return v !== null });
+                var max = values.length ? Math.max.apply(null, values) : 0;
                 var sorted = rows.slice().sort(function (a, b) {
-                    return sortKey === 'name' ? a.name.localeCompare(b.name) * sortDir * -1 : (a[sortKey] - b[sortKey]) * sortDir;
+                    if (sortKey === 'name') return a.name.localeCompare(b.name) * sortDir * -1;
+                    if (a[sortKey] === null) return b[sortKey] === null ? 0 : 1;
+                    if (b[sortKey] === null) return -1;
+                    return (a[sortKey] - b[sortKey]) * sortDir;
+                });
+                document.querySelectorAll('#tbl th[data-k]').forEach(function (th) {
+                    var key = th.getAttribute('data-k');
+                    var active = key === sortKey;
+                    var ascending = key === 'name' ? sortDir === -1 : sortDir === 1;
+                    th.setAttribute('aria-sort', active ? (ascending ? 'ascending' : 'descending') : 'none');
+                    th.setAttribute('data-sort-arrow', active ? (sortDir === -1 ? 'up' : 'down') : 'none');
                 });
                 document.querySelector('#tbl tbody').innerHTML = sorted.map(function (r) {
-                    return '<tr><td><b>' + r.name + '</b></td><td>' + r.Skl_Neg + '</td><td>' + r.Skl_Swa + '</td><td>' + r.Skl_Tot + '</td><td>' + fmt(r.Gru_Tot) +
-                        '</td><td>' + fmt(r.Mrd_Neg) + '</td><td>' + fmt(r.Mrd_Swa) + '</td><td>' + fmt(r.Mrd_Tot) + '<span class="bar" style="width:' + Math.round(r.Mrd_Tot / max * 70) + 'px"></span></td></tr>';
+                    var bar = r.Mrd_Tot === null || max === 0 ? '' : '<span class="bar" style="width:' + Math.round(r.Mrd_Tot / max * 70) + 'px"></span>';
+                    return '<tr><td><b>' + r.name + '</b></td><td>' + displayValue(r.Skl_Neg) + '</td><td>' + displayValue(r.Skl_Swa) +
+                        '</td><td>' + displayValue(r.Skl_Tot) + '</td><td>' + displayValue(r.Gru_Tot) + '</td><td>' + displayValue(r.Mrd_Neg) +
+                        '</td><td>' + displayValue(r.Mrd_Swa) + '</td><td>' + displayValue(r.Mrd_Tot) + bar + '</td></tr>';
                 }).join('');
             }
             document.querySelectorAll('#tbl th').forEach(function (th) {
@@ -244,31 +277,45 @@
             });
 
             function breaks(vals) {
-                var max = Math.max.apply(null, vals), n = COLORS.length;
-                if (max <= 0) return [0, 1, 2, 3, 4, 5].map(function () { return 0 });
-                var step = max / n, b = [];
-                for (var i = 0; i <= n; i++)b.push(Math.round(step * i));
-                return b;
+                var valid = vals.filter(function (v) { return v !== null && isFinite(v) });
+                if (!valid.length) return { max: null, classes: [] };
+                var max = Math.max.apply(null, valid), n = COLORS.length;
+                if (max === 0) return { max: max, classes: [{ min: 0, max: 0, color: COLORS[0], number: 1 }] };
+                var step = max / n, bounds = [], classes = [];
+                for (var i = 0; i <= n; i++) bounds.push(Math.round(step * i));
+                for (var j = 0; j < n; j++) {
+                    var min = j === 0 ? 0 : bounds[j] + 1, upper = bounds[j + 1];
+                    if (min > upper) continue;
+                    var hasValues = valid.some(function (v) { return v >= min && v <= upper });
+                    if (hasValues) classes.push({ min: min, max: upper, color: COLORS[j], number: j + 1 });
+                }
+                return { max: max, classes: classes };
             }
-            function colorFor(v, b) {
-                for (var i = COLORS.length - 1; i >= 0; i--)if (v > b[i]) return COLORS[i];
-                return COLORS[0];
+            function colorFor(v, classes) {
+                if (v === null) return NO_DATA_COLOR;
+                for (var i = 0; i < classes.length; i++) {
+                    if (v >= classes[i].min && v <= classes[i].max) return classes[i].color;
+                }
+                return NO_DATA_COLOR;
             }
 
             function drawMap(fit) {
                 if (!geo) return;
                 var ent = $('selEntity').value, sc = $('selScope').value, key = ent + '_' + sc;
                 var vals = geo.features.map(function (f) { return num(f.properties || {}, key) });
-                var b = breaks(vals);
-                if (layer) map.removeLayer(layer);
+                var classification = breaks(vals);
+                if (layer) {
+                    layer.eachLayer(function (featureLayer) { featureLayer.unbindTooltip() });
+                    map.removeLayer(layer);
+                }
                 layer = L.geoJSON(geo, {
-                    style: function (f) { return { fillColor: colorFor(num(f.properties, key), b), fillOpacity: .85, color: '#333', weight: 1 } },
+                    style: function (f) { return { fillColor: colorFor(num(f.properties, key), classification.classes), fillOpacity: .85, color: '#333', weight: 1 } },
                     onEachFeature: function (f, l) {
                         var p = f.properties || {};
-                        var entityName = NAMES[ent];
+                        var entityName = LABELS[ent];
                         var popupRows = ['Neg', 'Swa', 'Tot'].map(function (scope) {
                             var label = scope === 'Tot' ? 'Total ' + entityName.toLowerCase() : entityName + (scope === 'Neg' ? ' negeri' : ' swasta');
-                            return '<tr><td>' + label + '</td><td>' + fmt(num(p, ent + '_' + scope)) + '</td></tr>';
+                            return '<tr><td>' + label + '</td><td>' + displayValue(num(p, ent + '_' + scope)) + '</td></tr>';
                         }).join('');
                         l.bindTooltip(String(p.WADMKC || p.NAMOBJ || ''), { permanent: true, direction: 'center', className: 'kec-label' });
                         l.bindPopup('<div class="pop"><h4>Kec. ' + (p.WADMKC || p.NAMOBJ || '-') + '</h4><table>' + popupRows + '</table></div>');
@@ -281,8 +328,19 @@
                 legend = L.control({ position: 'topright' });
                 legend.onAdd = function () {
                     var d = L.DomUtil.create('div', 'legend');
-                    var h = '<b>' + NAMES[ent] + ' (' + SC[sc] + ')</b>';
-                    for (var i = 0; i < COLORS.length; i++)h += '<div><i style="background:' + COLORS[i] + '"></i>' + fmt(i === 0 ? b[0] : b[i] + 1) + ' – ' + fmt(b[i + 1]) + '</div>';
+                    var h = '<b class="legend-title">' + NAMES[ent] + ' (' + SC[sc] + ')</b>' +
+                        '<div class="legend-unit">Satuan: ' + UNITS[ent] + '</div>';
+                    if (classification.max === null) {
+                        h += '<div class="legend-method">Metode: selang sama, 5 kelas. Batas kelas belum dapat dihitung karena data tidak tersedia.</div>';
+                    } else {
+                        h += '<div class="legend-method">Warna paling terang menunjukkan jumlah relatif lebih rendah; semakin gelap warnanya, semakin tinggi jumlahnya.</div>' +
+                            '<div class="legend-method">Metode: selang sama, 5 kelas dari 0–' + fmt(classification.max) + ' ' + UNITS[ent] + '. Kelas kosong tidak ditampilkan.</div>';
+                        classification.classes.forEach(function (item) {
+                            var range = item.min === item.max ? fmt(item.min) : fmt(item.min) + '–' + fmt(item.max);
+                            h += '<div class="legend-row"><i style="background:' + item.color + '"></i><span>' + CLASS_LABELS[item.number - 1] + ': ' + range + '</span></div>';
+                        });
+                    }
+                    h += '<small class="legend-source">Sumber: ' + DATA_SOURCE + '; tahun ajaran ' + DATA_PERIOD + '.</small>';
                     d.innerHTML = h; return d;
                 };
                 legend.addTo(map);

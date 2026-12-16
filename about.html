@@ -29,8 +29,8 @@
         <div class="page-head">
             <div class="wrap">
                 <h1>Tentang Penelitian</h1>
-                <p>Analisis persebaran SMP dan rasio guru terhadap sekolah berbasis Sistem Informasi Geografis di
-                    Kabupaten Pemalang.</p>
+                <p>Pemetaan persebaran SMP, guru, dan murid serta analisis rasio murid per sekolah dan per guru
+                    berbasis SIG di Kabupaten Pemalang tahun ajaran 2024/2025.</p>
             </div>
         </div>
 
@@ -63,7 +63,7 @@
                     <li>Data pendidikan per kecamatan digabungkan dengan poligon batas kecamatan di QGIS.</li>
                     <li>Jumlah sekolah, guru, dan murid dipetakan dalam lima kelas selang sama; kelas pertama dimulai
                         dari nol.</li>
-                    <li>Rasio murid per sekolah dan murid per guru dihitung dari jumlah kecamatan. Hubungan
+                    <li>Rasio murid per sekolah dan murid per guru dihitung untuk setiap kecamatan. Hubungan
                         antarkomponen dianalisis menggunakan korelasi peringkat Spearman.</li>
                     <li>Hasil disajikan melalui peta web Leaflet, tabel yang dapat diurutkan, dan ringkasan temuan.</li>
                 </ol>
@@ -74,11 +74,11 @@
                         <thead>
                             <tr>
                                 <th>Indikator</th>
-                                <th>Kelas 1</th>
-                                <th>Kelas 2</th>
-                                <th>Kelas 3</th>
-                                <th>Kelas 4</th>
-                                <th>Kelas 5</th>
+                                <th>Relatif sangat rendah</th>
+                                <th>Relatif rendah</th>
+                                <th>Sedang</th>
+                                <th>Relatif tinggi</th>
+                                <th>Relatif sangat tinggi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -109,6 +109,7 @@
                         </tbody>
                     </table>
                 </div>
+                <p class="source">Label menunjukkan perbandingan relatif antarkecamatan. Rentang pada tabel ini berlaku untuk data Negeri + Swasta. Saat status Negeri atau Swasta dipilih di peta, batas kelas dihitung ulang dengan metode yang sama berdasarkan nilai pada status tersebut.</p>
 
                 <h2>Cakupan dan keterbatasan</h2>
                 <div class="note">

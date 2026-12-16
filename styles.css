@@ -293,9 +293,11 @@ select {
     padding: 10px 12px;
     border-radius: 10px;
     box-shadow: 0 2px 12px var(--black-overlay);
-    font-size: 12.5px;
-    line-height: 1.7;
-    min-width: 150px;
+    width: 240px;
+    max-width: calc(100vw - 90px);
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.45;
 }
 
 .legend b {
@@ -303,13 +305,38 @@ select {
     margin-bottom: 4px;
 }
 
+.legend-unit,
+.legend-method,
+.legend-source {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.legend-method {
+    margin: 4px 0;
+    font-size: 11px;
+}
+
+.legend-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 3px;
+}
+
 .legend i {
-    display: inline-block;
+    display: block;
+    flex: 0 0 16px;
     width: 16px;
     height: 12px;
-    margin-right: 7px;
+    margin-top: 2px;
     border: 1px solid var(--black-overlay);
-    vertical-align: -1px;
+}
+
+.legend-source {
+    margin-top: 7px;
+    font-size: 10.5px;
 }
 
 .kec-label {
@@ -378,6 +405,28 @@ table.data th {
     color: var(--text-muted);
     cursor: pointer;
     user-select: none;
+}
+
+table.data th[data-k]::after {
+    content: " ↕";
+    color: var(--text-subtle);
+    font-size: 13px;
+}
+
+table.data th[aria-sort="ascending"],
+table.data th[aria-sort="descending"] {
+    background: #e8f1ff;
+    color: var(--navy);
+}
+
+table.data th[data-sort-arrow="up"]::after {
+    content: " ↑";
+    color: var(--accent);
+}
+
+table.data th[data-sort-arrow="down"]::after {
+    content: " ↓";
+    color: var(--accent);
 }
 
 table.data th:hover {
@@ -584,6 +633,27 @@ footer {
     background: var(--table-header);
 }
 
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.summary-table th,
+.summary-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.summary-table th {
+    background: var(--table-header);
+}
+
+.summary-table tbody tr:hover {
+    background: var(--table-hover);
+}
+
 .actions {
     display: flex;
     flex-wrap: wrap;
@@ -634,6 +704,18 @@ footer a {
 
     .data-frame {
         height: 700px;
+    }
+
+    .legend {
+        width: 190px;
+        max-width: calc(100vw - 86px);
+        padding: 8px 9px;
+        font-size: 11px;
+    }
+
+    .legend-method,
+    .legend-source {
+        font-size: 10px;
     }
 
     .class-table {
