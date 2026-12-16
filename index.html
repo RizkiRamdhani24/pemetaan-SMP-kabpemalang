@@ -334,8 +334,7 @@
                     var h = '<b class="legend-title">' + NAMES[ent] + ' (' + SC[sc] + ')</b>' +
                         '<div class="legend-unit">Satuan: ' + UNITS[ent] + '</div>';
                     if (classification.max !== null) {
-                        h += '<div class="legend-method">Warna paling terang menunjukkan jumlah relatif lebih rendah; semakin gelap warnanya, semakin tinggi jumlahnya.</div>' +
-                            '<div class="legend-method">Metode: selang sama, 5 kelas dari 0–' + fmt(classification.max) + ' ' + UNITS[ent] + '. Kelas kosong tidak ditampilkan.</div>';
+                        h += '<div class="legend-method">Warna paling terang menunjukkan jumlah relatif lebih rendah; semakin gelap warnanya, semakin tinggi jumlahnya.</div>';
                         classification.classes.forEach(function (item) {
                             var range = item.min === item.max ? fmt(item.min) : fmt(item.min) + '–' + fmt(item.max);
                             h += '<div class="legend-row"><i style="background:' + item.color + '"></i><span>' + CLASS_LABELS[item.number - 1] + ': ' + range + '</span></div>';
