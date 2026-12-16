@@ -68,7 +68,7 @@
                     <label>Peta dasar
                         <select id="selBase">
                             <option value="osm">OpenStreetMap</option>
-                            <option value="light">Terang (Carto)</option>
+                            <option value="satellite">Citra Satelit (Esri)</option>
                         </select>
                     </label>
                 </div>
@@ -153,7 +153,10 @@
             var map = L.map('map', { scrollWheelZoom: false }).setView([-7.0, 109.4], 10);
             var bases = {
                 osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }),
-                light: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' })
+                satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    attribution: 'Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, Maxar, Earthstar Geographics, and the GIS User Community'
+                })
             };
             var base = bases.osm.addTo(map);
             map.on('click', function () { map.scrollWheelZoom.enable() });
@@ -330,9 +333,7 @@
                     var d = L.DomUtil.create('div', 'legend');
                     var h = '<b class="legend-title">' + NAMES[ent] + ' (' + SC[sc] + ')</b>' +
                         '<div class="legend-unit">Satuan: ' + UNITS[ent] + '</div>';
-                    if (classification.max === null) {
-                        h += '<div class="legend-method">Metode: selang sama, 5 kelas. Batas kelas belum dapat dihitung karena data tidak tersedia.</div>';
-                    } else {
+                    if (classification.max !== null) {
                         h += '<div class="legend-method">Warna paling terang menunjukkan jumlah relatif lebih rendah; semakin gelap warnanya, semakin tinggi jumlahnya.</div>' +
                             '<div class="legend-method">Metode: selang sama, 5 kelas dari 0–' + fmt(classification.max) + ' ' + UNITS[ent] + '. Kelas kosong tidak ditampilkan.</div>';
                         classification.classes.forEach(function (item) {
