@@ -11,14 +11,20 @@
 
 <body>
 
+    <script>
+        if (window.parent !== window && window.location.hash === '#peta') document.body.classList.add('map-embed');
+    </script>
+
     <header class="nav">
         <div class="wrap">
-            <a class="brand" href="#beranda">SIG <span>PEMALANG</span></a>
+            <a class="brand" href="index.html#beranda">SIG <span>PEMALANG</span></a>
             <nav>
-                <a href="#beranda">Beranda</a>
-                <a href="#peta">Peta Digital</a>
+                <a href="index.html#beranda">Beranda</a>
+                <a href="peta.html">Peta</a>
                 <a href="#data">Data</a>
-                <a href="#tentang">Tentang</a>
+                <a href="fokus.html">Fokus</a>
+                <a href="about.html">Tentang</a>
+                <a href="contact.html">Kontak</a>
             </nav>
         </div>
     </header>
@@ -27,9 +33,10 @@
         <div class="wrap">
             <h1>Peta Persebaran SMP Negeri dan Swasta di Kabupaten Pemalang</h1>
             <p>Sistem Informasi Geografis untuk melihat sebaran sekolah, guru, dan murid SMP per kecamatan secara
-                interaktif.</p>
+                interaktif. Data mencakup 14 kecamatan pada tahun ajaran 2024/2025.</p>
             <a class="btn" href="#peta">Buka Peta</a>
             <a class="btn ghost" href="#data">Lihat Data</a>
+            <a class="btn ghost" href="fokus.html">Ringkasan Temuan</a>
         </div>
     </div>
 
@@ -114,6 +121,7 @@
                     <p>Proyek ini memetakan persebaran SMP Negeri dan Swasta di Kabupaten Pemalang berdasarkan data
                         jumlah sekolah, guru, dan murid per kecamatan. Peta dibuat dengan QGIS lalu ditampilkan ke
                         website menggunakan Leaflet.</p>
+                    <p><a href="about.html">Baca metodologi, sumber data, dan keterbatasan penelitian.</a></p>
                 </div>
                 <div class="card">
                     <h3>Cara Membaca Peta</h3>
@@ -128,7 +136,9 @@
     </section>
 
     <footer>
-        <div class="wrap">SIG Pendidikan Kabupaten Pemalang &middot; Tugas Sistem Informasi Geografis</div>
+        <div class="wrap">SIG Pendidikan Kabupaten Pemalang &middot; Data BPS 2024/2025 &middot;
+            <a href="about.html">Tentang penelitian</a> &middot; <a href="contact.html">Kontak penulis</a>
+        </div>
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -255,12 +265,13 @@
                     style: function (f) { return { fillColor: colorFor(num(f.properties, key), b), fillOpacity: .85, color: '#333', weight: 1 } },
                     onEachFeature: function (f, l) {
                         var p = f.properties || {};
+                        var entityName = NAMES[ent];
+                        var popupRows = ['Neg', 'Swa', 'Tot'].map(function (scope) {
+                            var label = scope === 'Tot' ? 'Total ' + entityName.toLowerCase() : entityName + (scope === 'Neg' ? ' negeri' : ' swasta');
+                            return '<tr><td>' + label + '</td><td>' + fmt(num(p, ent + '_' + scope)) + '</td></tr>';
+                        }).join('');
                         l.bindTooltip(String(p.WADMKC || p.NAMOBJ || ''), { permanent: true, direction: 'center', className: 'kec-label' });
-                        l.bindPopup('<div class="pop"><h4>Kec. ' + (p.WADMKC || p.NAMOBJ || '-') + '</h4><table>' +
-                            '<tr><td>Sekolah negeri</td><td>' + num(p, 'Skl_Neg') + '</td></tr><tr><td>Sekolah swasta</td><td>' + num(p, 'Skl_Swa') + '</td></tr>' +
-                            '<tr><td>Guru negeri</td><td>' + fmt(num(p, 'Gru_Neg')) + '</td></tr><tr><td>Guru swasta</td><td>' + fmt(num(p, 'Gru_Swa')) + '</td></tr>' +
-                            '<tr><td>Murid negeri</td><td>' + fmt(num(p, 'Mrd_Neg')) + '</td></tr><tr><td>Murid swasta</td><td>' + fmt(num(p, 'Mrd_Swa')) + '</td></tr>' +
-                            '<tr><td><b>Total murid</b></td><td>' + fmt(num(p, 'Mrd_Tot')) + '</td></tr></table></div>');
+                        l.bindPopup('<div class="pop"><h4>Kec. ' + (p.WADMKC || p.NAMOBJ || '-') + '</h4><table>' + popupRows + '</table></div>');
                         l.on('mouseover', function () { l.setStyle({ weight: 3, color: '#000' }); l.bringToFront() });
                         l.on('mouseout', function () { layer.resetStyle(l) });
                     }

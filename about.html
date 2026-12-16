@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Latar belakang, sumber data, metode, dan keterbatasan WebGIS SMP Kabupaten Pemalang.">
+    <title>Tentang Penelitian | SIG Pendidikan Pemalang</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="nav">
+        <div class="wrap">
+            <a class="brand" href="index.html">SIG <span>PEMALANG</span></a>
+            <nav aria-label="Navigasi utama">
+                <a href="index.html">Beranda</a>
+                <a href="peta.html">Peta</a>
+                <a href="index.html#data">Data</a>
+                <a href="fokus.html">Fokus</a>
+                <a href="about.html" aria-current="page">Tentang</a>
+                <a href="contact.html">Kontak</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-head">
+            <div class="wrap">
+                <h1>Tentang Penelitian</h1>
+                <p>Analisis persebaran SMP dan rasio guru terhadap sekolah berbasis Sistem Informasi Geografis di Kabupaten Pemalang.</p>
+            </div>
+        </div>
+
+        <section class="content">
+            <div class="wrap">
+                <h2>Latar belakang dan tujuan</h2>
+                <p>Penelitian ini memetakan jumlah SMP negeri dan swasta, guru, serta murid di 14 kecamatan Kabupaten Pemalang pada tahun ajaran 2024/2025. Tujuannya adalah menyajikan perbedaan antarkecamatan sebagai peta web interaktif dan merangkum rasio murid per sekolah serta murid per guru.</p>
+
+                <h2>Data dan sumber</h2>
+                <div class="cards">
+                    <article class="card">
+                        <h3>Data pendidikan</h3>
+                        <p>Jumlah sekolah, guru, dan murid menurut kecamatan, termasuk status negeri dan swasta.</p>
+                        <p class="source">BPS Kabupaten Pemalang, tahun ajaran 2024/2025.</p>
+                        <a href="https://pemalangkab.bps.go.id/id/statistics-table/3/ZHpkb1ZtcDNZV2RHTlUweVdFZ3JhVkl3Ym1ScVp6MDkjMyMzMzI3/jumlah-satuan-pendidikan--kepala-sekolah-dan-guru--serta-peserta-didik-sekolah-menengah-pertama--smp--di-bawah-kementerian-pendidikan-dasar-dan-menengah-menurut-kecamatan-di-kabupaten-pemalang.html?year=2024" target="_blank" rel="noreferrer">Buka tabel BPS</a>
+                    </article>
+                    <article class="card">
+                        <h3>Batas wilayah</h3>
+                        <p>Poligon batas kecamatan dengan atribut WADMKC dan WADMKK, menggunakan sistem koordinat EPSG:4326.</p>
+                        <p class="source">LapakGIS, edisi Juli 2026.</p>
+                    </article>
+                </div>
+
+                <h2>Metode</h2>
+                <ol>
+                    <li>Data pendidikan per kecamatan digabungkan dengan poligon batas kecamatan di QGIS.</li>
+                    <li>Jumlah sekolah, guru, dan murid dipetakan dalam lima kelas selang sama; kelas pertama dimulai dari nol.</li>
+                    <li>Rasio murid per sekolah dan murid per guru dihitung dari jumlah kecamatan. Hubungan antarkomponen dianalisis menggunakan korelasi peringkat Spearman.</li>
+                    <li>Hasil disajikan melalui peta web Leaflet, tabel yang dapat diurutkan, dan ringkasan temuan.</li>
+                </ol>
+
+                <h2>Rentang kelas peta</h2>
+                <div class="tbl">
+                    <table class="class-table">
+                        <thead>
+                            <tr><th>Indikator</th><th>Kelas 1</th><th>Kelas 2</th><th>Kelas 3</th><th>Kelas 4</th><th>Kelas 5</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th>Jumlah SMP</th><td>0–4</td><td>5–8</td><td>9–12</td><td>13–16</td><td>17–20</td></tr>
+                            <tr><th>Jumlah guru</th><td>0–105</td><td>106–209</td><td>210–314</td><td>315–418</td><td>419–523</td></tr>
+                            <tr><th>Jumlah murid</th><td>0–1.757</td><td>1.758–3.514</td><td>3.515–5.271</td><td>5.272–7.028</td><td>7.029–8.785</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2>Cakupan dan keterbatasan</h2>
+                <div class="note">
+                    Analisis hanya mencakup SMP di bawah kementerian yang menjadi sumber data; madrasah tsanawiyah tidak termasuk. Data dicatat menurut lokasi sekolah, bukan tempat tinggal murid. Karena itu peta ini menggambarkan jumlah per kecamatan, bukan jarak tempuh, keterjangkauan, atau kecukupan daya tampung.
+                </div>
+
+                <div class="actions">
+                    <a class="btn" href="peta.html">Jelajahi peta</a>
+                    <a class="btn ghost" href="fokus.html">Lihat ringkasan temuan</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer><div class="wrap">SIG Pendidikan Kabupaten Pemalang &middot; Data BPS 2024/2025</div></footer>
+</body>
+
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Peta web interaktif persebaran sekolah, guru, dan murid SMP Kabupaten Pemalang.">
+    <title>Peta Interaktif | SIG Pendidikan Pemalang</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="nav">
+        <div class="wrap">
+            <a class="brand" href="index.html">SIG <span>PEMALANG</span></a>
+            <nav aria-label="Navigasi utama">
+                <a href="index.html">Beranda</a>
+                <a href="peta.html" aria-current="page">Peta</a>
+                <a href="index.html#data">Data</a>
+                <a href="fokus.html">Fokus</a>
+                <a href="about.html">Tentang</a>
+                <a href="contact.html">Kontak</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-head">
+            <div class="wrap">
+                <h1>Peta Interaktif</h1>
+                <p>Pilih indikator dan status sekolah untuk melihat kelas tiap kecamatan. Klik wilayah pada peta untuk rincian.</p>
+            </div>
+        </div>
+
+        <section class="content">
+            <div class="wrap">
+                <p class="source">Sumber data: BPS Kabupaten Pemalang, tahun ajaran 2024/2025. Peta dasar memerlukan koneksi internet.</p>
+                <iframe class="data-frame" src="index.html#peta" title="Peta interaktif SMP Kabupaten Pemalang" loading="eager"></iframe>
+                <div class="actions">
+                    <a class="btn" href="index.html#data">Lihat tabel per kecamatan</a>
+                    <a class="btn ghost" href="about.html">Tentang data dan metode</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer><div class="wrap">SIG Pendidikan Kabupaten Pemalang &middot; Data BPS 2024/2025</div></footer>
+</body>
+
+</html>
