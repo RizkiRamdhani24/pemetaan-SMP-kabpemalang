@@ -517,6 +517,10 @@ footer {
     color: var(--navy-light);
 }
 
+.content a.btn:not(.ghost) {
+    color: var(--white);
+}
+
 .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
